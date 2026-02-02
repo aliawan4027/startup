@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodAR - Pizza 3D Model</title>
+
+    <!-- Google model-viewer -->
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 20px;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff6b35;
+        }
+
+        .food-info {
+            text-align: center;
+        }
+
+        .food-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .food-description {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #ff6b35;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #e55a2b;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #333;
+            border: 1px solid #dee2e6;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+
+        .model-container {
+            flex: 1;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        model-viewer {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+        }
+
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #ff6b35;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-text {
+            margin-top: 20px;
+            font-size: 16px;
+            color: #666;
+        }
+
+        .nutrition-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .nutrition-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .nutrition-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .nutrition-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff6b35;
+        }
+
+        .nutrition-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .ingredients-list {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .ingredients-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .ingredient-item {
+            padding: 5px 0;
+            color: #666;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .ingredient-item:last-child {
+            border-bottom: none;
+        }
+
+        .ar-hint {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .food-info {
+                order: -1;
+            }
+
+            .actions {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .btn {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <div class="logo">
+                    🍕 FoodAR
+                </div>
+
+                <div class="food-info">
+                    <div class="food-name">Cheese Pizza</div>
+                    <div class="food-description">Fresh mozzarella with tomato sauce</div>
+                </div>
+
+                <div class="actions">
+                    <button class="btn btn-secondary" onclick="showNutrition()">
+                        📊 Nutrition
+                    </button>
+                    <button class="btn btn-primary" onclick="enterAR()">
+                        🥽 View in AR
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3D Model Container -->
+        <div class="model-container">
+            <!-- Loading Overlay -->
+            <div class="loading-overlay" id="loadingOverlay">
+                <div class="loading-spinner"></div>
+                <div class="loading-text">Loading 3D Pizza Model...</div>
+            </div>
+
+            <!-- 3D Model Viewer -->
+            <model-viewer id="pizzaModel" src="https://modelviewer.dev/shared-assets/models/Astronaut.glb"
+                ios-src="https://modelviewer.dev/shared-assets/models/Astronaut.usdz" ar
+                ar-modes="scene-viewer quick-look webxr" camera-controls auto-rotate auto-rotate-delay="1000"
+                rotation-per-second="20deg" environment-image="neutral" shadow-intensity="1" ar-scale="auto"
+                style="background: transparent;" onload="hideLoading()" onerror="handleModelError()">
+                <div class="ar-hint" slot="ar-button">
+                    👆 Tap to place pizza in your space
+                </div>
+            </model-viewer>
+        </div>
+    </div>
+
+    <!-- Nutrition Modal -->
+    <div class="nutrition-modal" id="nutritionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">🍕 Nutrition Information</div>
+                <button class="close-btn" onclick="closeNutrition()">&times;</button>
+            </div>
+
+            <div class="nutrition-grid">
+                <div class="nutrition-item">
+                    <div class="nutrition-value">850</div>
+                    <div class="nutrition-label">Calories</div>
+                </div>
+                <div class="nutrition-item">
+                    <div class="nutrition-value">35g</div>
+                    <div class="nutrition-label">Protein</div>
+                </div>
+                <div class="nutrition-item">
+                    <div class="nutrition-value">95g</div>
+                    <div class="nutrition-label">Carbs</div>
+                </div>
+                <div class="nutrition-item">
+                    <div class="nutrition-value">32g</div>
+                    <div class="nutrition-label">Fat</div>
+                </div>
+            </div>
+
+            <div class="ingredients-list">
+                <div class="ingredients-title">🧀 Ingredients</div>
+                <div class="ingredient-item">Pizza Dough</div>
+                <div class="ingredient-item">Tomato Sauce</div>
+                <div class="ingredient-item">Fresh Mozzarella</div>
+                <div class="ingredient-item">Parmesan Cheese</div>
+                <div class="ingredient-item">Olive Oil</div>
+                <div class="ingredient-item">Fresh Basil</div>
+                <div class="ingredient-item">Oregano</div>
+                <div class="ingredient-item">Garlic</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Hide loading overlay when model is loaded
+        function hideLoading() {
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            loadingOverlay.style.display = 'none';
+        }
+
+        // Handle model loading errors
+        function handleModelError() {
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            loadingOverlay.innerHTML = `
+                <div style="text-align: center;">
+                    <div style="font-size: 48px; margin-bottom: 20px;">⚠️</div>
+                    <div style="font-size: 18px; color: #666; margin-bottom: 10px;">Failed to load 3D model</div>
+                    <div style="font-size: 14px; color: #999;">Please check your internet connection</div>
+                    <button onclick="location.reload()" style="margin-top: 20px; padding: 10px 20px; background: #ff6b35; color: white; border: none; border-radius: 8px; cursor: pointer;">
+                        Retry
+                    </button>
+                </div>
+            `;
+        }
+
+        // Show nutrition modal
+        function showNutrition() {
+            const modal = document.getElementById('nutritionModal');
+            modal.style.display = 'flex';
+        }
+
+        // Close nutrition modal
+        function closeNutrition() {
+            const modal = document.getElementById('nutritionModal');
+            modal.style.display = 'none';
+        }
+
+        // Enter AR mode
+        function enterAR() {
+            const modelViewer = document.getElementById('pizzaModel');
+
+            // Check if AR is supported
+            if (!modelViewer.canActivateAR) {
+                alert('AR is not supported on this device. Please try on a mobile device with AR capabilities.');
+                return;
+            }
+
+            // Activate AR
+            modelViewer.activateAR();
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function (event) {
+            const modal = document.getElementById('nutritionModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // Add keyboard support
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closeNutrition();
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('FoodAR Pizza Model Loaded');
+
+            // Check if model-viewer is supported
+            if (!customElements.get('model-viewer')) {
+                handleModelError();
+            }
+        });
+    </script>
+</body>
+
+</html>
